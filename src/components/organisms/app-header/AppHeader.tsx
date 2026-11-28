@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import LoginLink from '../../atoms/buttons/LoginLink'
+import LoginLink from '../../molecules/login-link/LoginLink'
 import styles from './AppHeader.module.css'
 
 type AppHeaderProps = {
@@ -10,7 +10,7 @@ const AppHeader = ({ title }: AppHeaderProps) => {
   const navigate = useNavigate()
   return (
     <header className={styles.header}>
-      <div onClick={() => navigate('/')}>{title}</div>
+      <p onClick={() => navigate('/')}>{title}</p>
       <LoginLink />
     </header>
   )

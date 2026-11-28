@@ -2,12 +2,12 @@
 .modal {
   width: min(90vw, 32rem);
   margin: auto;
-  padding: 0.75rem;
+  padding: 0;
   max-height: 90vh;
 
   color: var(--text);
   border: 0;
-  border-radius: 0.2rem;
+  border-radius: 1rem;
   box-shadow: 5px 6px 15px 7px rgba(0, 0, 0, 0.35);
   background: var(--bg);
   overflow-y: auto;
@@ -36,10 +36,16 @@
   place-items: center;
   width: 32px;
   height: 32px;
+  margin-right: 0.5rem;
   padding: 0;
+  color: var(--text);
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--text);
   cursor: pointer;
+}
+
+.hr {
+  margin: 0;
+  border: 1px solid var(--border);
 }

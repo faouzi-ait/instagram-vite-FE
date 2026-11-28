@@ -1,0 +1,43 @@
+.post {
+  width: 100%;
+  min-width: 0;
+  max-width: 45rem;
+  color: var(--text-h);
+  border-bottom: 1px solid var(--border);
+}
+
+.header {
+  padding: 16px 0;
+}
+
+.username {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: var(--code-bg);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.5rem 0;
+}
+
+.caption {
+  margin: 0 0 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  color: var(--text);
+}

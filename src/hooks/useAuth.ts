@@ -1,8 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getCurrentUser, login, logout } from '../api/auth'
+import { getCurrentUser, login, logout, register } from '../api/auth'
 import type { UserResponse } from '../types/api'
 
 const currentUserKey = ['auth', 'me'] as const
+
+export const useRegister = () => {
+  return useMutation({
+    mutationFn: register,
+    retry: false,
+  })
+}
 
 export const useLogin = () => {
   const queryClient = useQueryClient()

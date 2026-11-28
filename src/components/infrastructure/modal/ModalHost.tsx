@@ -1,4 +1,4 @@
-import { Modal } from '../../molecules/Modal/Modal'
+import { Modal } from '../../molecules/modal/Modal'
 import { useModal } from '../../../hooks/useModal'
 
 export const ModalHost = () => {

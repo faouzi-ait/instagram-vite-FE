@@ -2,6 +2,7 @@ import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import styles from './modal.module.css'
 import Icon from '../../atoms/Icon'
+import { Button } from '../../atoms/buttons/Button'
 
 type ModalProps = {
   title: ReactNode
@@ -52,15 +53,16 @@ export const Modal = ({ title, onClose, children }: ModalProps) => {
     >
       <div className={styles.headerLayout}>
         {title}
-        <button
-          className={styles.closeButton}
-          type="button"
-          onClick={onClose}
+        <Button
           aria-label="Close modal"
+          variant="ghost"
+          className={styles.closeButton}
+          onClick={onClose}
         >
           <Icon name="remove" size={28} />
-        </button>
+        </Button>
       </div>
+      <hr className={styles.hr} />
 
       {children}
     </dialog>,

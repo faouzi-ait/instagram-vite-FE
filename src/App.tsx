@@ -2,7 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import Home from './pages/home'
 import Profile from './pages/user-profile'
 import Follower from './pages/follower'
-import AppHeader from './components/organisms/AppHeader/AppHeader'
+import AppHeader from './components/organisms/app-header/AppHeader'
 import { ModalHost } from './components/infrastructure/modal/ModalHost'
 import { ProtectedRoute } from './components/infrastructure/routing/ProtectedRoute'
 

@@ -1,13 +1,15 @@
 import axios from 'axios'
 import api from './api'
-import type { UserResponse } from '../types/api'
+import type { UserResponse, RegisterRequest, LoginRequest } from '../types/api'
 
-export type LoginData = {
-  email: string
-  password: string
+export const register = async (
+  data: RegisterRequest,
+): Promise<UserResponse> => {
+  const registration = await api.post('/auth/register', data)
+  return registration.data
 }
 
-export const login = async (data: LoginData): Promise<UserResponse> => {
+export const login = async (data: LoginRequest): Promise<UserResponse> => {
   await api.post('/auth/login', data)
   const user = await getCurrentUser() // Retrieve the user using the session cookie set by login.
 

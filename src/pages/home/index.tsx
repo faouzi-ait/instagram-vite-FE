@@ -1,7 +1,6 @@
-// import { LoginForm } from '../../components/molecules/LoginForm/LoginForm'
-import MainFeed from '../../components/organisms/MainFeed/MainFeed'
-import LeftSidebar from '../../components/organisms/LeftSidebar/LeftSidebar'
-import RightSidebar from '../../components/organisms/RightSidebar/RightSidebar'
+import MainFeed from '../../components/organisms/main-feed/MainFeed'
+import LeftSidebar from '../../components/organisms/left-sidebar/LeftSidebar'
+import RightSidebar from '../../components/organisms/right-sidebar/RightSidebar'
 import styles from './home.module.css'
 
 const Home = () => {
@@ -10,7 +9,6 @@ const Home = () => {
       <LeftSidebar />
       <MainFeed />
       <RightSidebar />
-      {/* <LoginForm onClose={() => console.log('Login form closed')} /> */}
     </main>
   )
 }

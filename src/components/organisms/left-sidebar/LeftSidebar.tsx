@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useCurrentUser } from '../../../hooks/useAuth'
 import { useModal } from '../../../hooks/useModal'
-import LoginLink from '../../atoms/buttons/LoginLink'
+import LoginLink from '../../molecules/login-link/LoginLink'
 import Icon from '../../atoms/Icon'
 import styles from './LeftSidebar.module.css'
 
@@ -30,10 +30,6 @@ const LeftSidebar = () => {
         user ? navigate('/profile') : alert('You must login first'),
     },
   ] as const
-
-  // console.log(
-  //   `User ${user ? `${user?.username} is logged in` : 'is not logged in'}`,
-  // )
 
   return (
     <aside className={styles.sidebar}>
