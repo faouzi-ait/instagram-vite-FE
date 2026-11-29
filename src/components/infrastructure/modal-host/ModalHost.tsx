@@ -1,4 +1,4 @@
-import { Modal } from '../../molecules/modal/Modal'
+import { ModalScreen } from '../../molecules/modal/ModalScreen'
 import { useModal } from '../../../hooks/useModal'
 
 export const ModalHost = () => {
@@ -7,8 +7,8 @@ export const ModalHost = () => {
   if (content === null) return null
 
   return (
-    <Modal title={title} onClose={closeModal}>
+    <ModalScreen title={title} onClose={closeModal}>
       {content}
-    </Modal>
+    </ModalScreen>
   )
 }
