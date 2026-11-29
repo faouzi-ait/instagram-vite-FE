@@ -4,13 +4,13 @@ import styles from './modal.module.css'
 import Icon from '../../atoms/Icon'
 import { Button } from '../../atoms/buttons/Button'
 
-type ModalScreenProps = {
+type ModalProps = {
   title: ReactNode
   onClose: () => void
   children: ReactNode
 }
 
-export const ModalScreen = ({ title, onClose, children }: ModalScreenProps) => {
+const Modal = ({ title, onClose, children }: ModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -69,3 +69,5 @@ export const ModalScreen = ({ title, onClose, children }: ModalScreenProps) => {
     document.body,
   )
 }
+
+export default Modal
