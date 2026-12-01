@@ -1,8 +1,8 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import styles from './modal.module.css'
 import Icon from '../../atoms/Icon'
 import { Button } from '../../atoms/buttons/Button'
+import styles from './modal.module.css'
 
 type ModalProps = {
   title: ReactNode
@@ -30,14 +30,16 @@ const Modal = ({ title, onClose, children }: ModalProps) => {
   }, [])
 
   const handleOutsideClick = (event: MouseEvent<HTMLDialogElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect()
-    const outside =
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
+    if (event.target !== event.currentTarget || event.detail === 0) return
 
-    if (outside) onClose()
+    const { left, right, top, bottom } =
+      event.currentTarget.getBoundingClientRect()
+
+    const { clientX: x, clientY: y } = event
+
+    if (x < left || x > right || y < top || y > bottom) {
+      onClose()
+    }
   }
 
   return createPortal(
@@ -47,6 +49,7 @@ const Modal = ({ title, onClose, children }: ModalProps) => {
       aria-label={typeof title === 'string' ? title : undefined}
       onClick={handleOutsideClick}
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return
         event.preventDefault()
         onClose()
       }}

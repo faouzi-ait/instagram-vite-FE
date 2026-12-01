@@ -4,10 +4,11 @@ import { useModal } from '../../../hooks/useModal'
 import LoginLink from '../../molecules/login-link/LoginLink'
 import Icon from '../../atoms/Icon'
 import styles from './LeftSidebar.module.css'
+import { CreatePostForm } from './new-post/CreateNewPost'
 
 const LeftSidebar = () => {
   const navigate = useNavigate()
-  const { openModal } = useModal()
+  const { openModal, closeModal } = useModal()
   const { data: user } = useCurrentUser()
 
   const menuItems = [
@@ -16,7 +17,10 @@ const LeftSidebar = () => {
       name: 'create',
       action: () =>
         user
-          ? openModal(<h2>Create Modal</h2>, <div>Create post</div>)
+          ? openModal(
+              <h2 className="general-margin">Create a New Post</h2>,
+              <CreatePostForm onClose={closeModal} />,
+            )
           : alert('Login to create a post'),
     },
     {

@@ -1,7 +1,14 @@
 import axios from 'axios'
 import api from './api'
-import type { UserResponse, RegisterRequest, LoginRequest } from '../types/api'
+import type {
+  UserResponse,
+  RegisterRequest,
+  LoginRequest,
+  PostResponse,
+} from '../types/api'
+import { apiPost } from './apiCalls'
 
+// USER AUTHENTICATION AND REGISTRATION
 export const register = async (
   data: RegisterRequest,
 ): Promise<UserResponse> => {
@@ -40,3 +47,7 @@ export const getCurrentUser = async (
     throw error // Network and server failures remain errors.
   }
 }
+
+// NEW POST CREATION AND UPDATE
+export const createNewPost = (data: FormData): Promise<PostResponse> =>
+  apiPost<PostResponse, FormData>('/posts', data)

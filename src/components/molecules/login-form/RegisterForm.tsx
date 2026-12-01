@@ -3,7 +3,9 @@ import { useForm, type SubmitHandler } from 'react-hook-form'
 
 import { Button } from '../../atoms/buttons/Button'
 import { Input } from '../../atoms/input/Input'
+import { useModal } from '../../../hooks/useModal'
 import { useRegister } from '../../../hooks/useAuth'
+import { useConfirmation } from '../../../hooks/useConfirmation'
 import { getApiErrorMessage } from '../../../utils/getApiErrorMessage'
 import type { RegisterRequest } from '../../../types/api'
 
@@ -14,8 +16,9 @@ type RegisterFormProps = {
 export const RegisterForm = ({ onClose }: RegisterFormProps) => {
   const id = useId()
   const errorId = `${id}-error`
-
-  const registerMutation = useRegister()
+  const { toggleIsNewUser } = useModal()
+  const { toggleRegistrationSuccess } = useConfirmation()
+  const { isPending, isError, error, mutate, reset } = useRegister()
 
   const {
     register,
@@ -31,9 +34,9 @@ export const RegisterForm = ({ onClose }: RegisterFormProps) => {
   })
 
   const onSubmit: SubmitHandler<RegisterRequest> = (data) => {
-    if (registerMutation.isPending) return
+    if (isPending) return
 
-    registerMutation.mutate(
+    mutate(
       {
         email: data.email.trim(),
         username: data.username.trim(),
@@ -41,7 +44,10 @@ export const RegisterForm = ({ onClose }: RegisterFormProps) => {
         display_name: data.display_name?.trim() || undefined,
       },
       {
-        onSuccess: () => onClose(),
+        onSuccess: () => {
+          toggleIsNewUser()
+          toggleRegistrationSuccess(true)
+        },
       },
     )
   }
@@ -49,8 +55,8 @@ export const RegisterForm = ({ onClose }: RegisterFormProps) => {
   return (
     <form
       className="general-margin"
-      aria-busy={registerMutation.isPending}
-      aria-describedby={registerMutation.isError ? errorId : undefined}
+      aria-busy={isPending}
+      aria-describedby={isError ? errorId : undefined}
       onSubmit={handleSubmit(onSubmit)}
       noValidate
     >
@@ -66,9 +72,9 @@ export const RegisterForm = ({ onClose }: RegisterFormProps) => {
           validate: (value) =>
             /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ||
             'Enter a valid email address.',
-          onChange: () => registerMutation.reset(),
+          onChange: () => reset(),
         })}
-        disabled={registerMutation.isPending}
+        disabled={isPending}
         autoFocus={true}
         required
       />
@@ -82,9 +88,10 @@ export const RegisterForm = ({ onClose }: RegisterFormProps) => {
         error={errors.username?.message}
         {...register('username', {
           required: 'Enter your username.',
-          onChange: () => registerMutation.reset(),
+          // String should match pattern '^[a-z0-9._]+$'
+          onChange: () => reset(),
         })}
-        disabled={registerMutation.isPending}
+        disabled={isPending}
         required
       />
 
@@ -100,9 +107,9 @@ export const RegisterForm = ({ onClose }: RegisterFormProps) => {
             value: 15,
             message: 'Password must be at least 15 characters long.',
           },
-          onChange: () => registerMutation.reset(),
+          onChange: () => reset(),
         })}
-        disabled={registerMutation.isPending}
+        disabled={isPending}
         required
       />
 
@@ -115,31 +122,27 @@ export const RegisterForm = ({ onClose }: RegisterFormProps) => {
         error={errors.display_name?.message}
         {...register('display_name', {
           required: 'Enter your display name.',
-          onChange: () => registerMutation.reset(),
+          onChange: () => reset(),
         })}
-        disabled={registerMutation.isPending}
+        disabled={isPending}
         required
       />
 
-      <Button type="submit" isLoading={registerMutation.isPending}>
-        {registerMutation.isPending ? 'Registration in progress…' : 'Register'}
+      <Button type="submit" isLoading={isPending}>
+        {isPending ? 'Registration in progress…' : 'Register'}
       </Button>
 
-      <Button
-        variant="secondary"
-        onClick={onClose}
-        disabled={registerMutation.isPending}
-      >
+      <Button variant="secondary" onClick={onClose} disabled={isPending}>
         Cancel
       </Button>
 
-      {registerMutation.isError && (
+      {isError && (
         <p
           id={errorId}
           role="alert"
           style={{ color: 'red', fontWeight: 'bold' }}
         >
-          {getApiErrorMessage(registerMutation.error)}
+          {getApiErrorMessage(error)}
         </p>
       )}
     </form>

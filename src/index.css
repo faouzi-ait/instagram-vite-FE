@@ -69,3 +69,8 @@ body {
 .general-margin {
   margin: 1rem !important;
 }
+
+.confirmation {
+  padding: 1rem;
+  background: rgb(156, 246, 156);
+}

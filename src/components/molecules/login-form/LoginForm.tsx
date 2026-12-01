@@ -4,6 +4,7 @@ import { useForm, type SubmitHandler } from 'react-hook-form'
 import { Button } from '../../atoms/buttons/Button'
 import { Input } from '../../atoms/input/Input'
 import { useLogin } from '../../../hooks/useAuth'
+import { useConfirmation } from '../../../hooks/useConfirmation'
 import { getApiErrorMessage } from '../../../utils/getApiErrorMessage'
 import type { LoginRequest } from '../../../types/api'
 
@@ -12,9 +13,10 @@ type LoginFormProps = {
 }
 
 export const LoginForm = ({ onClose }: LoginFormProps) => {
+  const loginMutation = useLogin()
+  const { isRegistrationSuccess, toggleRegistrationSuccess } = useConfirmation()
   const id = useId()
   const errorId = `${id}-error`
-  const loginMutation = useLogin()
 
   const {
     register,
@@ -36,10 +38,16 @@ export const LoginForm = ({ onClose }: LoginFormProps) => {
         password: data.password,
       },
       {
-        onSuccess: () => onClose(),
+        onSuccess: () => {
+          onClose()
+        },
       },
     )
   }
+
+  setTimeout(() => {
+    toggleRegistrationSuccess(false)
+  }, 2750)
 
   return (
     <form
@@ -49,6 +57,9 @@ export const LoginForm = ({ onClose }: LoginFormProps) => {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
     >
+      {isRegistrationSuccess && (
+        <p className="confirmation">Your account was created successfully</p>
+      )}
       <Input
         type="email"
         label="Email"

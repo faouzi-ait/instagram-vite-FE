@@ -1,9 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getCurrentUser, login, logout, register } from '../api/auth'
+import {
+  getCurrentUser,
+  login,
+  logout,
+  register,
+  createNewPost,
+} from '../api/auth'
 import type { UserResponse } from '../types/api'
 
 const currentUserKey = ['auth', 'me'] as const
 
+// USER AUTHENTICATION AND REGISTRATION
 export const useRegister = () => {
   return useMutation({
     mutationFn: register,
@@ -58,5 +65,21 @@ export const useCurrentUser = () => {
     retry: false,
     staleTime: 60_000,
     refetchOnWindowFocus: true,
+  })
+}
+
+// NEW POST CREATION AND UPDATE
+export const useCreatePost = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createNewPost,
+    retry: false,
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['posts'],
+      })
+    },
   })
 }

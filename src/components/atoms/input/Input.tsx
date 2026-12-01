@@ -4,13 +4,15 @@ import styles from './input.module.css'
 type InputProps = ComponentPropsWithoutRef<'input'> & {
   label: string
   error?: string
+  labelStyle?: string
 }
 
 export const Input = ({
+  id,
   label,
   error,
-  id,
   className,
+  labelStyle,
   'aria-describedby': describedBy,
   ...props
 }: InputProps) => {
@@ -20,7 +22,7 @@ export const Input = ({
 
   return (
     <div className={styles.field}>
-      <label className={styles.label} htmlFor={inputId}>
+      <label className={labelStyle} htmlFor={inputId}>
         {label}
       </label>
 

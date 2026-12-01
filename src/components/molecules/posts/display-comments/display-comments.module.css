@@ -1,0 +1,57 @@
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.noComment {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.avatar,
+.avatarFallback {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.avatar {
+  object-fit: cover;
+}
+
+.avatarFallback {
+  display: grid;
+  place-items: center;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.body {
+  min-width: 0;
+}
+
+.username {
+  color: var(--text-h);
+  font-weight: 700;
+}
+
+.content {
+  margin: 4px 0 0;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

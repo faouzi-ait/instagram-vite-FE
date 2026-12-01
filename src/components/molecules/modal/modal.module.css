@@ -1,6 +1,6 @@
 /* MODAL STYLES */
 .modal {
-  width: min(90vw, 32rem);
+  width: min(90vw, 42rem);
   margin: auto;
   padding: 0;
   max-height: 90vh;

@@ -90,6 +90,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/auth/{user_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get User */
+    get: operations['get_user_api_auth__user_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/health': {
     parameters: {
       query?: never
@@ -267,6 +284,74 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/users/me/follow-requests': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Follow Requests */
+    get: operations['list_follow_requests_api_users_me_follow_requests_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{user_id}/follow-status': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get Follow Status */
+    get: operations['get_follow_status_api_users__user_id__follow_status_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{user_id}/followers': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Followers */
+    get: operations['list_followers_api_users__user_id__followers_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/users/{user_id}/following': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Following */
+    get: operations['list_following_api_users__user_id__following_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -325,6 +410,22 @@ export interface components {
       /** Content */
       content: string
     }
+    /** FollowRequestResponse */
+    FollowRequestResponse: {
+      /** Follower Id */
+      follower_id: number
+      /** Username */
+      username: string
+      /** Display Name */
+      display_name: string | null
+      /** Avatar Url */
+      avatar_url: string | null
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+    }
     /** FollowResponse */
     FollowResponse: {
       /** User Id */
@@ -334,6 +435,29 @@ export interface components {
        * @enum {string}
        */
       status: 'pending' | 'accepted'
+    }
+    /** FollowStatusResponse */
+    FollowStatusResponse: {
+      /** User Id */
+      user_id: number
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: 'none' | 'pending' | 'accepted'
+      /** Is Self */
+      is_self: boolean
+    }
+    /** FollowUserResponse */
+    FollowUserResponse: {
+      /** Id */
+      id: number
+      /** Username */
+      username: string
+      /** Display Name */
+      display_name: string | null
+      /** Avatar Url */
+      avatar_url: string | null
     }
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -395,6 +519,23 @@ export interface components {
       caption?: string | null
       /** Visibility */
       visibility?: ('public' | 'private') | null
+    }
+    /** PublicUserResponse */
+    PublicUserResponse: {
+      /** Id */
+      id: number
+      /** Username */
+      username: string
+      /** Display Name */
+      display_name: string | null
+      /** Bio */
+      bio: string | null
+      /** Avatar Url */
+      avatar_url: string | null
+      /** Website Url */
+      website_url: string | null
+      /** Is Private */
+      is_private: boolean
     }
     /** RegisterRequest */
     RegisterRequest: {
@@ -611,6 +752,37 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['UserResponse']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  get_user_api_auth__user_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        user_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PublicUserResponse']
         }
       }
       /** @description Validation Error */
@@ -1132,6 +1304,137 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_follow_requests_api_users_me_follow_requests_get: {
+    parameters: {
+      query?: {
+        limit?: number
+        offset?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FollowRequestResponse'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  get_follow_status_api_users__user_id__follow_status_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        user_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FollowStatusResponse']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_followers_api_users__user_id__followers_get: {
+    parameters: {
+      query?: {
+        limit?: number
+        offset?: number
+      }
+      header?: never
+      path: {
+        user_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FollowUserResponse'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_following_api_users__user_id__following_get: {
+    parameters: {
+      query?: {
+        limit?: number
+        offset?: number
+      }
+      header?: never
+      path: {
+        user_id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FollowUserResponse'][]
+        }
       }
       /** @description Validation Error */
       422: {

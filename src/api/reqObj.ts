@@ -7,3 +7,13 @@ export const postsReqObject = {
   queryKey: ['posts'],
   url: '/posts',
 } as const
+
+export const commentsReqObject = (post_id: number) => ({
+  queryKey: ['comments'],
+  url: `/comments/${post_id}/comments`,
+})
+
+export const singleUserReqObject = (user_id: number) => ({
+  queryKey: ['user', user_id],
+  url: `/auth/${user_id}`,
+})
