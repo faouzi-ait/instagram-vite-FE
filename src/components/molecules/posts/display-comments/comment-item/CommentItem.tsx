@@ -16,7 +16,6 @@ const CommentItem = ({ comment }: CommentItemProps) => {
   )
 
   const username = author?.username ?? `User ${comment.user_id}`
-  console.log(comment.user_id)
 
   return (
     <li className={styles.comment}>
