@@ -127,7 +127,6 @@ export const CreatePostForm = ({ onClose }: CreatePostFormProps) => {
             className={styles.fileInput}
             accept="image/jpeg,image/png,image/webp"
             onClick={(event) => event.stopPropagation()}
-            onCancel={(event) => event.stopPropagation()}
             error={errors.image?.message}
             {...imageField}
           />
