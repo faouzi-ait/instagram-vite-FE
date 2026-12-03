@@ -121,7 +121,7 @@ export const CreatePostForm = ({ onClose }: CreatePostFormProps) => {
           </div>
 
           <Input
-            label="Choose / replace image"
+            label=""
             type="file"
             id={`${id}-image`}
             className={styles.fileInput}

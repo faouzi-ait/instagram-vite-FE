@@ -41,3 +41,21 @@
   width: 100%;
   color: var(--text);
 }
+
+.commentsButton {
+  display: block;
+  margin: 0.5rem 0 0.75rem 0;
+  padding: 0;
+  color: var(--text);
+  text-align: left;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.caption,
+.date,
+.commentsButton {
+  font-weight: bold;
+  font-size: 0.9rem;
+}

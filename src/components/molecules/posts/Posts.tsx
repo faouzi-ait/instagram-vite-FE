@@ -1,8 +1,11 @@
-import type { PostResponse } from '../../../types/api'
-import { useModal } from '../../../hooks/useModal'
-import Icon from '../../atoms/Icon'
-import styles from './PostCard.module.css'
 import DisplayComments from './display-comments/DisplayComments'
+import { getCommentsLabel } from './display-comments/comment-label/CommentLabel'
+import Icon from '../../atoms/Icon'
+import { commentsReqObject } from '../../../api/reqObj'
+import { useApiGet } from '../../../hooks/useApiGet'
+import { useModal } from '../../../hooks/useModal'
+import type { PostResponse, CommentResponse } from '../../../types/api'
+import styles from './PostCard.module.css'
 
 type PostCardProps = {
   post: PostResponse
@@ -10,6 +13,16 @@ type PostCardProps = {
 
 const PostCard = ({ post }: PostCardProps) => {
   const { openModal } = useModal()
+  const {
+    data: comments,
+    isPending: commentsPending,
+    isError: commentsError,
+  } = useApiGet<CommentResponse[]>({
+    ...commentsReqObject(post.id),
+    staleTime: 60_000,
+    refetchOnMount: false,
+    refetchInterval: false,
+  })
   const author = `User ${post.user_id}`
 
   const formattedDate = new Date(post.created_at).toLocaleString(undefined, {
@@ -43,16 +56,22 @@ const PostCard = ({ post }: PostCardProps) => {
         </time>
       </div>
       <p className={styles.caption}>{post.caption}</p>
-      <p
+      <button
+        type="button"
+        className={styles.commentsButton}
         onClick={() =>
           openModal(
             <h3 className="general-margin">Comments</h3>,
-            <DisplayComments post_id={post.id} /*user_id={post.user_id}*/ />,
+            <DisplayComments post_id={post.id} />,
           )
         }
       >
-        View comments
-      </p>
+        {getCommentsLabel({
+          count: comments?.length ?? 0,
+          isPending: commentsPending,
+          isError: Boolean(commentsError),
+        })}
+      </button>
     </article>
   )
 }

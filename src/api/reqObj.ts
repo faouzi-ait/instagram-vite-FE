@@ -9,7 +9,7 @@ export const postsReqObject = {
 } as const
 
 export const commentsReqObject = (post_id: number) => ({
-  queryKey: ['comments'],
+  queryKey: ['comments', post_id] as const,
   url: `/comments/${post_id}/comments`,
 })
 
