@@ -1,7 +1,9 @@
-import { commentsReqObject } from '../../../../api/reqObj'
-import { useApiGet } from '../../../../hooks/useApiGet'
-import type { CommentResponse } from '../../../../types/api'
 import CommentItem from './comment-item/CommentItem'
+import { CreateCommentForm } from './new-comment/NewComment'
+import { useApiGet } from '../../../../hooks/useApiGet'
+import { useCurrentUser } from '../../../../hooks/useAuth'
+import { commentsReqObject } from '../../../../api/reqObj'
+import type { CommentResponse } from '../../../../types/api'
 import styles from './display-comments.module.css'
 
 type DisplayCommentsProps = {
@@ -9,6 +11,7 @@ type DisplayCommentsProps = {
 }
 
 const DisplayComments = ({ post_id }: DisplayCommentsProps) => {
+  const { data: user } = useCurrentUser()
   const {
     data: comments,
     isPending,
@@ -22,15 +25,20 @@ const DisplayComments = ({ post_id }: DisplayCommentsProps) => {
         Could not load comments.
       </p>
     )
-  if (!comments?.length)
-    return <p className={styles.noComment}>No comments yet.</p>
 
   return (
-    <ul className={styles.list}>
-      {comments.map((comment) => (
-        <CommentItem key={comment.id} comment={comment} />
-      ))}
-    </ul>
+    <>
+      {comments?.length ? (
+        <ul className={styles.list}>
+          {comments.map((comment) => (
+            <CommentItem key={comment.id} comment={comment} />
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.noComment}>No comments yet.</p>
+      )}
+      {user && <CreateCommentForm postId={String(post_id)} />}
+    </>
   )
 }
 

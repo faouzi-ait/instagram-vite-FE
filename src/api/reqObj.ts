@@ -8,7 +8,7 @@ export const postsReqObject = {
   url: '/posts',
 } as const
 
-export const commentsReqObject = (post_id: number) => ({
+export const commentsReqObject = (post_id: number | string) => ({
   queryKey: ['comments', post_id] as const,
   url: `/comments/${post_id}/comments`,
 })

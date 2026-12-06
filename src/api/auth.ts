@@ -5,6 +5,7 @@ import type {
   RegisterRequest,
   LoginRequest,
   PostResponse,
+  CommentResponse,
 } from '../types/api'
 import { apiPost } from './apiCalls'
 
@@ -48,6 +49,18 @@ export const getCurrentUser = async (
   }
 }
 
-// NEW POST CREATION AND UPDATE
+// POST CREATION AND UPDATE
 export const createNewPost = (data: FormData): Promise<PostResponse> =>
   apiPost<PostResponse, FormData>('/posts', data)
+
+export const createComment = ({
+  postId,
+  content,
+}: {
+  postId: string
+  content: string
+}): Promise<CommentResponse> =>
+  apiPost<CommentResponse, { content: string }>(
+    `/comments/${postId}/comments`,
+    { content },
+  )

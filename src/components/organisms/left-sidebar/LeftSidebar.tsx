@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom'
+import { CreatePostForm } from './new-post/CreateNewPost'
 import { useCurrentUser } from '../../../hooks/useAuth'
 import { useModal } from '../../../hooks/useModal'
 import LoginLink from '../../molecules/login-link/LoginLink'
 import Icon from '../../atoms/Icon'
 import styles from './LeftSidebar.module.css'
-import { CreatePostForm } from './new-post/CreateNewPost'
 
 const LeftSidebar = () => {
   const navigate = useNavigate()

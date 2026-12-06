@@ -5,8 +5,10 @@ import {
   logout,
   register,
   createNewPost,
+  createComment,
 } from '../api/auth'
 import type { UserResponse } from '../types/api'
+import { commentsReqObject } from '../api/reqObj'
 
 const currentUserKey = ['auth', 'me'] as const
 
@@ -68,7 +70,6 @@ export const useCurrentUser = () => {
   })
 }
 
-// NEW POST CREATION AND UPDATE
 export const useCreatePost = () => {
   const queryClient = useQueryClient()
 
@@ -79,6 +80,21 @@ export const useCreatePost = () => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ['posts'],
+      })
+    },
+  })
+}
+
+export const useCreateComment = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createComment,
+    retry: false,
+
+    onSuccess: async (_comment, { postId }) => {
+      await queryClient.invalidateQueries({
+        queryKey: commentsReqObject(postId).queryKey,
       })
     },
   })
