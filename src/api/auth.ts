@@ -1,13 +1,20 @@
 import axios from 'axios'
 import api from './api'
+import { apiPost, apiGet, apiPut, apiDelete } from './apiCalls'
 import type {
   UserResponse,
   RegisterRequest,
   LoginRequest,
   PostResponse,
   CommentResponse,
+  FollowRequestResponse,
 } from '../types/api'
-import { apiPost } from './apiCalls'
+
+export type FollowStatus = {
+  user_id: number
+  status: 'none' | 'pending' | 'accepted'
+  is_self: boolean
+}
 
 // USER AUTHENTICATION AND REGISTRATION
 export const register = async (
@@ -64,3 +71,22 @@ export const createComment = ({
     `/comments/${postId}/comments`,
     { content },
   )
+
+// FOLLOW AND UNFOLLOW USERS
+export const followUser = (userId: number) =>
+  apiPut<unknown>(`/users/${userId}/follow`, undefined)
+
+export const unfollowUser = (userId: number) =>
+  apiDelete<void>(`/users/${userId}/follow`)
+
+export const getFollowStatus = (userId: number, signal?: AbortSignal) =>
+  apiGet<FollowStatus>(`/users/${userId}/follow-status`, { signal })
+
+export const getFollowRequests = (signal?: AbortSignal) =>
+  apiGet<FollowRequestResponse[]>('/users/me/follow-requests', { signal })
+
+export const acceptFollowRequest = (followerId: number) =>
+  apiPut<void>(`/users/me/follow-requests/${followerId}/accept`, undefined)
+
+export const rejectFollowRequest = (followerId: number) =>
+  apiDelete<void>(`/users/me/follow-requests/${followerId}`)

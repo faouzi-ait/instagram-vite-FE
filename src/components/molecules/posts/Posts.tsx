@@ -1,10 +1,17 @@
 import DisplayComments from './display-comments/DisplayComments'
+import { Button } from '../../atoms/buttons/Button'
+import { FollowButton } from '../follow-button/FollowButton'
 import { getCommentsLabel } from './display-comments/comment-label/CommentLabel'
 import Icon from '../../atoms/Icon'
-import { commentsReqObject } from '../../../api/reqObj'
 import { useApiGet } from '../../../hooks/useApiGet'
 import { useModal } from '../../../hooks/useModal'
-import type { PostResponse, CommentResponse } from '../../../types/api'
+import { useCurrentUser } from '../../../hooks/useAuth'
+import type {
+  PostResponse,
+  CommentResponse,
+  PublicUserResponse,
+} from '../../../types/api'
+import { commentsReqObject, singleUserReqObject } from '../../../api/reqObj'
 import styles from './PostCard.module.css'
 
 type PostCardProps = {
@@ -12,6 +19,7 @@ type PostCardProps = {
 }
 
 const PostCard = ({ post }: PostCardProps) => {
+  const { data: user } = useCurrentUser()
   const { openModal } = useModal()
   const {
     data: comments,
@@ -23,7 +31,12 @@ const PostCard = ({ post }: PostCardProps) => {
     refetchOnMount: false,
     refetchInterval: false,
   })
-  const author = `User ${post.user_id}`
+
+  const { data: creator } = useApiGet<PublicUserResponse>(
+    singleUserReqObject(post.user_id),
+  )
+
+  const author = creator?.display_name || creator?.username || 'Loading author…'
 
   const formattedDate = new Date(post.created_at).toLocaleString(undefined, {
     dateStyle: 'medium',
@@ -34,6 +47,7 @@ const PostCard = ({ post }: PostCardProps) => {
     <article className={styles.post}>
       <header className={styles.header}>
         <div className={styles.authorLink}>
+          {user && <FollowButton userId={post.user_id} />}
           <span className={styles.username}>{author}</span>
         </div>
       </header>
@@ -49,14 +63,14 @@ const PostCard = ({ post }: PostCardProps) => {
       />
 
       <div className={styles.actions} aria-hidden="true">
-        <Icon name="commentFull" />
         <Icon name="heartFull" />
+        <Icon name={`${comments?.length ? 'commentFull' : 'commentEmpty'}`} />
         <time className={styles.date} dateTime={post.created_at}>
           {formattedDate}
         </time>
       </div>
       <p className={styles.caption}>{post.caption}</p>
-      <button
+      <Button
         type="button"
         className={styles.commentsButton}
         onClick={() =>
@@ -71,7 +85,7 @@ const PostCard = ({ post }: PostCardProps) => {
           isPending: commentsPending,
           isError: Boolean(commentsError),
         })}
-      </button>
+      </Button>
     </article>
   )
 }

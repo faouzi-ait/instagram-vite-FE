@@ -6,13 +6,22 @@ import {
   register,
   createNewPost,
   createComment,
+  getFollowStatus,
+  followUser,
+  unfollowUser,
+  getFollowRequests,
+  acceptFollowRequest,
+  rejectFollowRequest,
 } from '../api/auth'
 import type { UserResponse } from '../types/api'
 import { commentsReqObject } from '../api/reqObj'
 
 const currentUserKey = ['auth', 'me'] as const
 
-// USER AUTHENTICATION AND REGISTRATION
+const followStatusKey = (viewerId: number | undefined, userId: number) =>
+  ['follow-status', viewerId, userId] as const
+
+// AUTHENTICATION HOOKS
 export const useRegister = () => {
   return useMutation({
     mutationFn: register,
@@ -70,6 +79,7 @@ export const useCurrentUser = () => {
   })
 }
 
+// CRUD OPERATIONS FOR POSTS AND COMMENTS
 export const useCreatePost = () => {
   const queryClient = useQueryClient()
 
@@ -95,6 +105,97 @@ export const useCreateComment = () => {
     onSuccess: async (_comment, { postId }) => {
       await queryClient.invalidateQueries({
         queryKey: commentsReqObject(postId).queryKey,
+      })
+    },
+  })
+}
+
+// FOLLOWING AND UNFOLLOWING USERS
+// useFollowStatus & useFollowRequests uses polling to refresh the data every given
+// intervals if the follow status is 'pending' or if there are follow requests.
+// This ensures that the UI stays up-to-date with the latest follow status and requests without requiring manual refreshes.
+export const useFollowStatus = (userId: number, viewerId: number | undefined) =>
+  useQuery({
+    queryKey: followStatusKey(viewerId, userId),
+    queryFn: ({ signal }) => getFollowStatus(userId, signal),
+    enabled: viewerId !== undefined && viewerId !== userId,
+    retry: false,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+
+    refetchInterval: (query) =>
+      query.state.data?.status === 'pending' ? 5_000 : false,
+  })
+
+export const useToggleFollow = (
+  userId: number,
+  viewerId: number | undefined,
+) => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (isCurrentlyFollowing: boolean) =>
+      isCurrentlyFollowing ? unfollowUser(userId) : followUser(userId),
+
+    retry: false,
+
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: followStatusKey(viewerId, userId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['posts'],
+        }),
+      ])
+    },
+  })
+}
+
+export const useFollowRequests = (userId: number | undefined) =>
+  useQuery({
+    queryKey: ['follow-requests', userId],
+    queryFn: ({ signal }) => getFollowRequests(signal),
+    enabled: userId !== undefined,
+    retry: false,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: 5_000,
+  })
+
+export const useAcceptFollowRequest = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: acceptFollowRequest,
+    retry: false,
+
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['follow-requests'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['followers'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['follow-status'],
+        }),
+      ])
+    },
+  })
+}
+
+export const useRejectFollowRequest = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: rejectFollowRequest,
+    retry: false,
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['follow-requests'],
       })
     },
   })

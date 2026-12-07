@@ -15,6 +15,12 @@
   text-decoration: none;
 }
 
+.authorLink {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .image {
   width: 100%;
   height: auto;

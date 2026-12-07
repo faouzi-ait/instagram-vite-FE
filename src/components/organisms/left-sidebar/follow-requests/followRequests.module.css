@@ -1,0 +1,57 @@
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.request {
+  display: flex;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.noRequests {
+  padding: 1rem;
+  text-align: center;
+}
+
+.avatar,
+.avatarFallback {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.avatar {
+  object-fit: cover;
+  margin-right: 1rem;
+}
+
+.avatarFallback {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font-weight: 700;
+  background: var(--accent-bg);
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.identity strong {
+  color: var(--text-h);
+}
+
+.identity span {
+  color: var(--text);
+  font-size: 13px;
+}

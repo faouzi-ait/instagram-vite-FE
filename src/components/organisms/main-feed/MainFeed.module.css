@@ -6,9 +6,15 @@
   box-sizing: border-box;
 
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   overscroll-behavior-y: contain;
 
   padding: 0.75rem 1rem 0 6rem;
   background: var(--bg);
   border-left: 1px solid var(--border);
+}
+
+.mainListing::-webkit-scrollbar {
+  display: none;
 }
