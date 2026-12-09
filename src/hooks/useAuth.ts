@@ -12,16 +12,18 @@ import {
   getFollowRequests,
   acceptFollowRequest,
   rejectFollowRequest,
+  removeFollower,
+  deleteComment,
+  deletePost,
 } from '../api/auth'
 import type { UserResponse } from '../types/api'
-import { commentsReqObject } from '../api/reqObj'
 
 const currentUserKey = ['auth', 'me'] as const
 
 const followStatusKey = (viewerId: number | undefined, userId: number) =>
   ['follow-status', viewerId, userId] as const
 
-// AUTHENTICATION HOOKS
+// USER AUTHENTICATION
 export const useRegister = () => {
   return useMutation({
     mutationFn: register,
@@ -58,7 +60,6 @@ export const useLogout = () => {
 
     onSuccess: async () => {
       await queryClient.cancelQueries()
-
       queryClient.setQueryData<UserResponse | null>(currentUserKey, null)
 
       // Remove private results and reload active queries as a guest.
@@ -95,6 +96,21 @@ export const useCreatePost = () => {
   })
 }
 
+export const useDeletePost = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: deletePost,
+    retry: false,
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['posts'],
+      })
+    },
+  })
+}
+
 export const useCreateComment = () => {
   const queryClient = useQueryClient()
 
@@ -102,29 +118,40 @@ export const useCreateComment = () => {
     mutationFn: createComment,
     retry: false,
 
-    onSuccess: async (_comment, { postId }) => {
+    onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: commentsReqObject(postId).queryKey,
+        queryKey: ['comments'],
+      })
+    },
+  })
+}
+
+export const useDeleteComment = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: deleteComment,
+    retry: false,
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['comments'],
       })
     },
   })
 }
 
 // FOLLOWING AND UNFOLLOWING USERS
-// useFollowStatus & useFollowRequests uses polling to refresh the data every given
-// intervals if the follow status is 'pending' or if there are follow requests.
-// This ensures that the UI stays up-to-date with the latest follow status and requests without requiring manual refreshes.
 export const useFollowStatus = (userId: number, viewerId: number | undefined) =>
   useQuery({
     queryKey: followStatusKey(viewerId, userId),
     queryFn: ({ signal }) => getFollowStatus(userId, signal),
     enabled: viewerId !== undefined && viewerId !== userId,
     retry: false,
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-
-    refetchInterval: (query) =>
-      query.state.data?.status === 'pending' ? 5_000 : false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchInterval: false,
   })
 
 export const useToggleFollow = (
@@ -145,7 +172,7 @@ export const useToggleFollow = (
           queryKey: followStatusKey(viewerId, userId),
         }),
         queryClient.invalidateQueries({
-          queryKey: ['posts'],
+          queryKey: ['follow-requests'],
         }),
       ])
     },
@@ -158,9 +185,10 @@ export const useFollowRequests = (userId: number | undefined) =>
     queryFn: ({ signal }) => getFollowRequests(signal),
     enabled: userId !== undefined,
     retry: false,
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-    refetchInterval: 5_000,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchInterval: false,
   })
 
 export const useAcceptFollowRequest = () => {
@@ -197,6 +225,23 @@ export const useRejectFollowRequest = () => {
       await queryClient.invalidateQueries({
         queryKey: ['follow-requests'],
       })
+    },
+  })
+}
+
+export const useRemoveFollower = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: removeFollower,
+    retry: false,
+
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['followers'] }),
+        queryClient.invalidateQueries({ queryKey: ['following'] }),
+        queryClient.invalidateQueries({ queryKey: ['follow-status'] }),
+      ])
     },
   })
 }

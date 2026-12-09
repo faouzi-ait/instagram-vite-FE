@@ -7,6 +7,8 @@
 }
 
 .header {
+  display: flex;
+  justify-content: space-between;
   padding: 16px 0;
 }
 
@@ -21,6 +23,10 @@
   gap: 0.5rem;
 }
 
+.followButton {
+  margin-left: auto;
+}
+
 .image {
   width: 100%;
   height: auto;
@@ -33,6 +39,18 @@
   align-items: center;
   gap: 1rem;
   margin: 0.5rem 0;
+}
+
+.avatar,
+.avatarFallback {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatarFallback {
+  background: var(--border);
 }
 
 .caption {

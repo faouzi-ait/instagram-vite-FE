@@ -1,11 +1,13 @@
 import { useNavigate } from 'react-router-dom'
+import { FollowRequests } from './follow-requests/FollowRequests'
+import { FollowTabs } from './follower-list/FollowTabs'
 import { CreatePostForm } from './new-post/CreateNewPost'
+import LoginLink from '../../molecules/login-link/LoginLink'
 import { useCurrentUser, useFollowRequests } from '../../../hooks/useAuth'
 import { useModal } from '../../../hooks/useModal'
-import LoginLink from '../../molecules/login-link/LoginLink'
 import Icon from '../../atoms/Icon'
+
 import styles from './LeftSidebar.module.css'
-import { FollowRequests } from './follow-requests/FollowRequests'
 
 const LeftSidebar = () => {
   const navigate = useNavigate()
@@ -33,7 +35,7 @@ const LeftSidebar = () => {
       action: () =>
         user
           ? openModal(
-              <h2 className="general-margin">Follow Requests </h2>,
+              <h2 className="general-margin">Follow Requests</h2>,
               <FollowRequests />,
             )
           : alert('You must login first'),
@@ -41,9 +43,20 @@ const LeftSidebar = () => {
     {
       name: 'profile',
       action: () =>
-        user ? navigate('/profile') : alert('You must login first'),
+        user
+          ? openModal(
+              <h2 className="general-margin">Following/Followers</h2>,
+              <FollowTabs userId={Number(user.id)} />,
+            )
+          : alert('You must login first'),
     },
   ] as const
+
+  const menuLabels: Record<string, string> = {
+    heartFull: `Follow Requests (${requestCount})`,
+    heartEmpty: 'Follow Requests',
+    profile: 'Following/Followers',
+  }
 
   return (
     <aside className={styles.sidebar}>
@@ -55,13 +68,7 @@ const LeftSidebar = () => {
             onClick={() => item.action()}
           >
             <Icon name={item.name} size={28} />
-            <span>
-              {item.name === 'heartFull'
-                ? `Follow Requests (${requestCount})`
-                : item.name === 'heartEmpty'
-                  ? 'Follow Requests'
-                  : item.name}
-            </span>
+            <span>{menuLabels[item.name] ?? item.name}</span>
           </li>
         ))}
       </nav>

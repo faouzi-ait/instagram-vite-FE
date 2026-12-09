@@ -5,7 +5,7 @@ import { getCommentsLabel } from './display-comments/comment-label/CommentLabel'
 import Icon from '../../atoms/Icon'
 import { useApiGet } from '../../../hooks/useApiGet'
 import { useModal } from '../../../hooks/useModal'
-import { useCurrentUser } from '../../../hooks/useAuth'
+import { useCurrentUser, useDeletePost } from '../../../hooks/useAuth'
 import type {
   PostResponse,
   CommentResponse,
@@ -19,8 +19,13 @@ type PostCardProps = {
 }
 
 const PostCard = ({ post }: PostCardProps) => {
-  const { data: user } = useCurrentUser()
   const { openModal } = useModal()
+  const deleteMutation = useDeletePost()
+  const { data: user } = useCurrentUser()
+  const { data: creator } = useApiGet<PublicUserResponse>(
+    singleUserReqObject(post.user_id),
+  )
+
   const {
     data: comments,
     isPending: commentsPending,
@@ -32,9 +37,11 @@ const PostCard = ({ post }: PostCardProps) => {
     refetchInterval: false,
   })
 
-  const { data: creator } = useApiGet<PublicUserResponse>(
-    singleUserReqObject(post.user_id),
-  )
+  const handleDelete = () => {
+    if (deleteMutation.isPending) return
+    if (!window.confirm('Delete this post? This cannot be undone.')) return
+    deleteMutation.mutate(post.id)
+  }
 
   const author = creator?.display_name || creator?.username || 'Loading author…'
 
@@ -47,9 +54,32 @@ const PostCard = ({ post }: PostCardProps) => {
     <article className={styles.post}>
       <header className={styles.header}>
         <div className={styles.authorLink}>
-          {user && <FollowButton userId={post.user_id} />}
+          {creator?.avatar_url ? (
+            <img
+              className={styles.avatar}
+              src={creator?.avatar_url || ''}
+              alt=""
+            />
+          ) : (
+            <div className={styles.avatarFallback} />
+          )}
           <span className={styles.username}>{author}</span>
         </div>
+        {user && user.id !== post.user_id && (
+          <div className={styles.followButton}>
+            <FollowButton userId={post.user_id} />
+          </div>
+        )}
+        {user?.id === post.user_id && (
+          <Button
+            variant="primary"
+            className={styles.deleteButton}
+            onClick={handleDelete}
+            disabled={deleteMutation.isPending}
+          >
+            {deleteMutation.isPending ? 'Deleting…' : 'Delete'}
+          </Button>
+        )}
       </header>
 
       <img

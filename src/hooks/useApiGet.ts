@@ -10,6 +10,8 @@ type UseApiGetOptions = {
   enabled?: boolean
   staleTime?: number
   refetchOnMount?: boolean | 'always'
+  refetchOnWindowFocus?: boolean | 'always'
+  refetchOnReconnect?: boolean | 'always'
   refetchInterval?: number | false
 }
 
@@ -18,9 +20,11 @@ export function useApiGet<TResponse>({
   url,
   config,
   enabled = true,
-  staleTime = 0,
-  refetchOnMount = 'always',
-  refetchInterval = 30_000,
+  staleTime = Infinity,
+  refetchOnMount = true,
+  refetchOnWindowFocus = false,
+  refetchOnReconnect = false,
+  refetchInterval = false,
 }: UseApiGetOptions) {
   return useQuery<TResponse, Error>({
     queryKey,
@@ -29,7 +33,8 @@ export function useApiGet<TResponse>({
     retry: false,
     staleTime,
     refetchOnMount,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus,
+    refetchOnReconnect,
     refetchInterval,
   })
 }

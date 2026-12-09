@@ -1,7 +1,8 @@
-import PostCard from '../../molecules/posts/Posts'
+import Post from '../../molecules/posts/Posts'
 import { useApiGet } from '../../../hooks/useApiGet'
 import { postsReqObject } from '../../../api/reqObj'
 import type { PostResponse } from '../../../types/api'
+
 import styles from './MainFeed.module.css'
 
 const MainFeed = () => {
@@ -9,7 +10,14 @@ const MainFeed = () => {
     data: posts,
     isPending,
     error,
-  } = useApiGet<PostResponse[]>(postsReqObject)
+  } = useApiGet<PostResponse[]>({
+    ...postsReqObject,
+    refetchInterval: false,
+    staleTime: Infinity,
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
 
   if (isPending)
     return <p className={styles.mainListing}>Retrieving Posts from API...</p>
@@ -19,7 +27,7 @@ const MainFeed = () => {
   return (
     <section className={styles.mainListing}>
       {posts?.map((post: PostResponse) => (
-        <PostCard key={post.id} post={post} />
+        <Post key={post.id} post={post} />
       ))}
     </section>
   )

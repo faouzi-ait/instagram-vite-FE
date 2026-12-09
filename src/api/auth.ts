@@ -72,6 +72,16 @@ export const createComment = ({
     { content },
   )
 
+export const deleteComment = ({
+  commentId,
+}: {
+  commentId: number
+  postId: string
+}): Promise<void> => apiDelete<void>(`/comments/${commentId}`)
+
+export const deletePost = (postId: number): Promise<void> =>
+  apiDelete<void>(`/posts/${postId}`)
+
 // FOLLOW AND UNFOLLOW USERS
 export const followUser = (userId: number) =>
   apiPut<unknown>(`/users/${userId}/follow`, undefined)
@@ -90,3 +100,6 @@ export const acceptFollowRequest = (followerId: number) =>
 
 export const rejectFollowRequest = (followerId: number) =>
   apiDelete<void>(`/users/me/follow-requests/${followerId}`)
+
+export const removeFollower = (followerId: number): Promise<void> =>
+  apiDelete<void>(`/users/me/followers/${followerId}`)
