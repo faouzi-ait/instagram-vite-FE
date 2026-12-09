@@ -8,6 +8,7 @@ import type {
   PostResponse,
   CommentResponse,
   FollowRequestResponse,
+  PostLikesResponse,
 } from '../types/api'
 
 export type FollowStatus = {
@@ -103,3 +104,16 @@ export const rejectFollowRequest = (followerId: number) =>
 
 export const removeFollower = (followerId: number): Promise<void> =>
   apiDelete<void>(`/users/me/followers/${followerId}`)
+
+// POST LIKES / UNLIKES
+export const getPostLikes = (
+  postId: number,
+  signal?: AbortSignal,
+): Promise<PostLikesResponse> =>
+  apiGet<PostLikesResponse>(`/posts/${postId}/likes`, { signal })
+
+export const likePost = (postId: number): Promise<void> =>
+  apiPut<void>(`/posts/${postId}/like`, undefined)
+
+export const unlikePost = (postId: number): Promise<void> =>
+  apiDelete<void>(`/posts/${postId}/like`)

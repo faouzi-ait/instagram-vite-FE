@@ -15,6 +15,9 @@ import {
   removeFollower,
   deleteComment,
   deletePost,
+  getPostLikes,
+  unlikePost,
+  likePost,
 } from '../api/auth'
 import type { UserResponse } from '../types/api'
 
@@ -242,6 +245,40 @@ export const useRemoveFollower = () => {
         queryClient.invalidateQueries({ queryKey: ['following'] }),
         queryClient.invalidateQueries({ queryKey: ['follow-status'] }),
       ])
+    },
+  })
+}
+
+// LIKING AND UNLIKING POSTS
+const postLikesKey = (postId: number, viewerId: number | undefined) =>
+  ['post-likes', postId, viewerId ?? null] as const
+
+export const usePostLikes = (
+  postId: number,
+  viewerId: number | undefined,
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: postLikesKey(postId, viewerId),
+    queryFn: ({ signal }) => getPostLikes(postId, signal),
+    enabled,
+    retry: false,
+    staleTime: 60_000,
+  })
+
+export const useToggleLike = (postId: number, viewerId: number | undefined) => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (likedByMe: boolean) =>
+      likedByMe ? unlikePost(postId) : likePost(postId),
+
+    retry: false,
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: postLikesKey(postId, viewerId),
+      })
     },
   })
 }

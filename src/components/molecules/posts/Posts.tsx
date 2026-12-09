@@ -5,13 +5,20 @@ import { getCommentsLabel } from './display-comments/comment-label/CommentLabel'
 import Icon from '../../atoms/Icon'
 import { useApiGet } from '../../../hooks/useApiGet'
 import { useModal } from '../../../hooks/useModal'
-import { useCurrentUser, useDeletePost } from '../../../hooks/useAuth'
+import {
+  useCurrentUser,
+  useDeletePost,
+  usePostLikes,
+  useToggleLike,
+} from '../../../hooks/useAuth'
 import type {
   PostResponse,
   CommentResponse,
   PublicUserResponse,
 } from '../../../types/api'
 import { commentsReqObject, singleUserReqObject } from '../../../api/reqObj'
+import { getApiErrorMessage } from '../../../utils/getApiErrorMessage'
+
 import styles from './PostCard.module.css'
 
 type PostCardProps = {
@@ -21,7 +28,11 @@ type PostCardProps = {
 const PostCard = ({ post }: PostCardProps) => {
   const { openModal } = useModal()
   const deleteMutation = useDeletePost()
-  const { data: user } = useCurrentUser()
+  const {
+    data: user,
+    isPending: userPending,
+    isError: userError,
+  } = useCurrentUser()
   const { data: creator } = useApiGet<PublicUserResponse>(
     singleUserReqObject(post.user_id),
   )
@@ -37,14 +48,30 @@ const PostCard = ({ post }: PostCardProps) => {
     refetchInterval: false,
   })
 
+  const likesQuery = usePostLikes(post.id, user?.id, !userPending && !userError)
+  const likeMutation = useToggleLike(post.id, user?.id)
+  const likedByMe = likesQuery.data?.liked_by_me ?? false
+
   const handleDelete = () => {
     if (deleteMutation.isPending) return
     if (!window.confirm('Delete this post? This cannot be undone.')) return
     deleteMutation.mutate(post.id)
   }
 
-  const author = creator?.display_name || creator?.username || 'Loading author…'
+  const handleLike = () => {
+    if (
+      !user ||
+      !likesQuery.data ||
+      likeMutation.isPending ||
+      likesQuery.isFetching
+    ) {
+      return
+    }
 
+    likeMutation.mutate(likedByMe)
+  }
+
+  const author = creator?.display_name || creator?.username || 'Loading author…'
   const formattedDate = new Date(post.created_at).toLocaleString(undefined, {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -93,7 +120,30 @@ const PostCard = ({ post }: PostCardProps) => {
       />
 
       <div className={styles.actions} aria-hidden="true">
-        <Icon name="heartFull" />
+        <Icon
+          name={likedByMe ? 'heartFull' : 'heartEmpty'}
+          onClick={handleLike}
+        />
+
+        {likesQuery.data && (
+          <span className={styles.likesCount}>
+            {likesQuery.data.likes_count}
+          </span>
+        )}
+
+        {!userPending && !userError && !user && (
+          <p>Log in to like this post.</p>
+        )}
+
+        {(likesQuery.isError || likeMutation.isError) && (
+          <p role="alert">
+            {getApiErrorMessage(
+              likeMutation.error ?? likesQuery.error,
+              'Could not update or load likes.',
+            )}
+          </p>
+        )}
+
         <Icon name={`${comments?.length ? 'commentFull' : 'commentEmpty'}`} />
         <time className={styles.date} dateTime={post.created_at}>
           {formattedDate}

@@ -41,6 +41,15 @@
   margin: 0.5rem 0;
 }
 
+.actions span {
+  cursor: pointer;
+}
+
+.likesCount {
+  margin: 0 0 0 -0.5rem;
+  font-weight: bold;
+}
+
 .avatar,
 .avatarFallback {
   width: 36px;
