@@ -17,6 +17,7 @@ import Remove from './svgs/remove'
 import Home from './svgs/home'
 import Profile from './svgs/profile'
 import Create from './svgs/create'
+import Edit from './svgs/edit'
 
 export type IconKey = keyof typeof iconMap
 
@@ -45,6 +46,7 @@ const iconComponents = {
   home: Home,
   profile: Profile,
   create: Create,
+  edit: Edit,
 }
 
 export default function Icon({

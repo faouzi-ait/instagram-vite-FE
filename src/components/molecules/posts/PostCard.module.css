@@ -23,6 +23,10 @@
   gap: 0.5rem;
 }
 
+.deleteButton {
+  cursor: pointer;
+}
+
 .followButton {
   margin-left: auto;
 }
@@ -91,4 +95,11 @@
 .commentsButton {
   font-weight: bold;
   font-size: 0.9rem;
+}
+
+.ownerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
 }

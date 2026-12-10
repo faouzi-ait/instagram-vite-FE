@@ -1,9 +1,9 @@
-import CommentItem from './comment-item/CommentItem'
-import { CreateCommentForm } from './new-comment/NewComment'
-import { useApiGet } from '../../../../hooks/useApiGet'
-import { useCurrentUser } from '../../../../hooks/useAuth'
-import { commentsReqObject } from '../../../../api/reqObj'
-import type { CommentResponse } from '../../../../types/api'
+import CommentItem from '../comment-item/CommentItem'
+import { CreateCommentForm } from '../new-comment/NewComment'
+import { useApiGet } from '../../../../../hooks/useApiGet'
+import { useCurrentUser } from '../../../../../hooks/useAuth'
+import { commentsReqObject } from '../../../../../api/reqObj'
+import type { CommentResponse } from '../../../../../types/api'
 import styles from './display-comments.module.css'
 
 type DisplayCommentsProps = {

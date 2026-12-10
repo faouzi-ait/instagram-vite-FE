@@ -1,7 +1,8 @@
-import DisplayComments from './display-comments/DisplayComments'
+import DisplayComments from './comments/display-comments/DisplayComments'
 import { Button } from '../../atoms/buttons/Button'
 import { FollowButton } from '../follow-button/FollowButton'
-import { getCommentsLabel } from './display-comments/comment-label/CommentLabel'
+import { EditPostForm } from './update-post/EditPostForm'
+import { getCommentsLabel } from './comments/comment-label/CommentLabel'
 import Icon from '../../atoms/Icon'
 import { useApiGet } from '../../../hooks/useApiGet'
 import { useModal } from '../../../hooks/useModal'
@@ -26,7 +27,7 @@ type PostCardProps = {
 }
 
 const PostCard = ({ post }: PostCardProps) => {
-  const { openModal } = useModal()
+  const { openModal, closeModal } = useModal()
   const deleteMutation = useDeletePost()
   const {
     data: user,
@@ -98,14 +99,27 @@ const PostCard = ({ post }: PostCardProps) => {
           </div>
         )}
         {user?.id === post.user_id && (
-          <Button
-            variant="primary"
-            className={styles.deleteButton}
-            onClick={handleDelete}
-            disabled={deleteMutation.isPending}
-          >
-            {deleteMutation.isPending ? 'Deleting…' : 'Delete'}
-          </Button>
+          <div className={styles.ownerActions}>
+            <Icon
+              name={'edit'}
+              className={styles.deleteButton}
+              onClick={() =>
+                openModal(
+                  <h3 className="general-margin">Edit Post</h3>,
+                  <EditPostForm
+                    key={post.id}
+                    post={post}
+                    onClose={closeModal}
+                  />,
+                )
+              }
+            />
+            <Icon
+              name={'trash'}
+              className={styles.deleteButton}
+              onClick={handleDelete}
+            />
+          </div>
         )}
       </header>
 
@@ -129,10 +143,6 @@ const PostCard = ({ post }: PostCardProps) => {
           <span className={styles.likesCount}>
             {likesQuery.data.likes_count}
           </span>
-        )}
-
-        {!userPending && !userError && !user && (
-          <p>Log in to like this post.</p>
         )}
 
         {(likesQuery.isError || likeMutation.isError) && (

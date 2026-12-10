@@ -27,6 +27,15 @@ export const apiPut = async <TResponse, TBody = unknown>(
   return response.data
 }
 
+export const apiPatch = async <TResponse, TBody = unknown>(
+  url: string,
+  body: TBody,
+  config?: AxiosRequestConfig<TBody>,
+): Promise<TResponse> => {
+  const response = await api.patch<TResponse>(url, body, config)
+  return response.data
+}
+
 export const apiDelete = async <TResponse>(
   url: string,
   config?: AxiosRequestConfig,

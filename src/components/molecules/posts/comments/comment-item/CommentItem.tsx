@@ -7,7 +7,7 @@ import type {
 } from '../../../../../types/api'
 import { getApiErrorMessage } from '../../../../../utils/getApiErrorMessage'
 import { Button } from '../../../../atoms/buttons/Button'
-import styles from '../display-comments.module.css'
+import styles from '../display-comments/display-comments.module.css'
 
 type CommentItemProps = {
   comment: CommentResponse

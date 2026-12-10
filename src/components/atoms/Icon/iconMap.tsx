@@ -14,6 +14,7 @@ const iconMap = {
   home: 'home',
   profile: 'profile',
   create: 'create',
+  edit: 'edit',
 } as const
 
 export default iconMap

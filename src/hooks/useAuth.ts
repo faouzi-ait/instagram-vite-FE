@@ -18,6 +18,7 @@ import {
   getPostLikes,
   unlikePost,
   likePost,
+  updatePost,
 } from '../api/auth'
 import type { UserResponse } from '../types/api'
 
@@ -278,6 +279,22 @@ export const useToggleLike = (postId: number, viewerId: number | undefined) => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: postLikesKey(postId, viewerId),
+      })
+    },
+  })
+}
+
+// UPDATE POST
+export const useUpdatePost = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: updatePost,
+    retry: false,
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['posts'],
       })
     },
   })

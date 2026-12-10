@@ -1,6 +1,6 @@
 import axios from 'axios'
 import api from './api'
-import { apiPost, apiGet, apiPut, apiDelete } from './apiCalls'
+import { apiPost, apiGet, apiPut, apiDelete, apiPatch } from './apiCalls'
 import type {
   UserResponse,
   RegisterRequest,
@@ -117,3 +117,15 @@ export const likePost = (postId: number): Promise<void> =>
 
 export const unlikePost = (postId: number): Promise<void> =>
   apiDelete<void>(`/posts/${postId}/like`)
+
+// POST UPDATE
+export const updatePost = ({
+  postId,
+  data,
+}: {
+  postId: number
+  data: {
+    caption: string | null
+    visibility: 'public' | 'private'
+  }
+}): Promise<PostResponse> => apiPatch<PostResponse>(`/posts/${postId}`, data)
