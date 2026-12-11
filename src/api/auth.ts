@@ -129,3 +129,10 @@ export const updatePost = ({
     visibility: 'public' | 'private'
   }
 }): Promise<PostResponse> => apiPatch<PostResponse>(`/posts/${postId}`, data)
+
+export const updateAvatar = (image: File): Promise<UserResponse> => {
+  const body = new FormData()
+  body.append('image', image)
+
+  return apiPut<UserResponse, FormData>('/auth/me/avatar', body)
+}

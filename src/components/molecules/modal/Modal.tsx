@@ -8,9 +8,10 @@ type ModalProps = {
   title: ReactNode
   onClose: () => void
   children: ReactNode
+  size?: 'default' | 'compact'
 }
 
-const Modal = ({ title, onClose, children }: ModalProps) => {
+const Modal = ({ title, onClose, children, size = 'default' }: ModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -45,7 +46,7 @@ const Modal = ({ title, onClose, children }: ModalProps) => {
   return createPortal(
     <dialog
       ref={dialogRef}
-      className={styles.modal}
+      className={`${styles.modal} ${size === 'compact' ? styles.compact : ''}`}
       aria-label={typeof title === 'string' ? title : undefined}
       onClick={handleOutsideClick}
       onCancel={(event) => {

@@ -1,0 +1,89 @@
+.form {
+  display: grid;
+  justify-content: center;
+  padding: 2rem;
+  color: var(--text-h);
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  width: 16rem;
+  height: 16rem;
+  margin-inline: auto;
+  color: var(--accent);
+  font-size: 4rem;
+  font-weight: 700;
+  overflow: hidden;
+  border: 5px solid var(--text);
+  border-radius: 50%;
+  background: var(--accent-bg);
+}
+
+.preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fields {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  margin: 1rem 0 1rem 0;
+  font-weight: 600;
+}
+
+.fileInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  color: var(--text-h);
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.fileInput::file-selector-button {
+  padding: 0.7rem 1rem;
+  color: var(--text-h);
+  font: inherit;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent-bg);
+  cursor: pointer;
+}
+
+.fileInput:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.help {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.error {
+  margin: 0;
+  color: #c62828;
+  font-size: 0.85rem;
+}
+
+.error:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}

@@ -19,8 +19,10 @@ import {
   unlikePost,
   likePost,
   updatePost,
+  updateAvatar,
 } from '../api/auth'
-import type { UserResponse } from '../types/api'
+import type { PostLikesResponse, UserResponse } from '../types/api'
+import { singleUserReqObject } from '../api/reqObj'
 
 const currentUserKey = ['auth', 'me'] as const
 
@@ -269,6 +271,7 @@ export const usePostLikes = (
 
 export const useToggleLike = (postId: number, viewerId: number | undefined) => {
   const queryClient = useQueryClient()
+  const queryKey = postLikesKey(postId, viewerId)
 
   return useMutation({
     mutationFn: (likedByMe: boolean) =>
@@ -276,10 +279,32 @@ export const useToggleLike = (postId: number, viewerId: number | undefined) => {
 
     retry: false,
 
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: postLikesKey(postId, viewerId),
+    onMutate: async (likedByMe) => {
+      // Prevent an existing fetch from overwriting our update.
+      await queryClient.cancelQueries({ queryKey })
+
+      const previous = queryClient.getQueryData<PostLikesResponse>(queryKey)
+
+      queryClient.setQueryData<PostLikesResponse>(queryKey, (current) => {
+        if (!current) return current
+
+        return {
+          ...current,
+          liked_by_me: !likedByMe,
+          likes_count: Math.max(0, current.likes_count + (likedByMe ? -1 : 1)),
+        }
       })
+
+      return { previous }
+    },
+    onError: (_error, _likedByMe, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(queryKey, context.previous)
+      }
+    },
+    onSettled: async () => {
+      // Reconcile with the server after success or failure.
+      await queryClient.invalidateQueries({ queryKey })
     },
   })
 }
@@ -296,6 +321,25 @@ export const useUpdatePost = () => {
       await queryClient.invalidateQueries({
         queryKey: ['posts'],
       })
+    },
+  })
+}
+
+export const useUpdateAvatar = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: updateAvatar,
+    retry: false,
+
+    onSuccess: async (user) => {
+      queryClient.setQueryData<UserResponse | null>(['auth', 'me'], user)
+
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: singleUserReqObject(user.id).queryKey,
+        }),
+      ])
     },
   })
 }

@@ -13,6 +13,10 @@
   overflow-y: auto;
 }
 
+.compact {
+  width: min(90vw, 24rem);
+}
+
 .modal::backdrop {
   background: rgba(0, 0, 0, 0.2);
 }

@@ -10,8 +10,13 @@ import {
 type ModalContextValue = {
   title: ReactNode
   content: ReactNode
+  size: 'default' | 'compact'
   closeModal: () => void
-  openModal: (title: ReactNode, content: ReactNode) => void
+  openModal: (
+    title: ReactNode,
+    content: ReactNode,
+    options?: { size?: 'default' | 'compact' },
+  ) => void
   isNewUser: boolean
   toggleIsNewUser: () => void
 }
@@ -22,19 +27,29 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
   const [isNewUser, setIsNewUser] = useState(false)
   const [title, setTitle] = useState<ReactNode>(null)
   const [content, setContent] = useState<ReactNode>(null)
+  const [size, setSize] = useState<'default' | 'compact'>('default')
 
   const toggleIsNewUser = useCallback(() => {
     setIsNewUser((previous) => !previous)
   }, [])
 
-  const openModal = useCallback((title: ReactNode, content: ReactNode) => {
-    setTitle(title)
-    setContent(content)
-  }, [])
+  const openModal = useCallback(
+    (
+      title: ReactNode,
+      content: ReactNode,
+      options?: { size?: 'default' | 'compact' },
+    ) => {
+      setTitle(title)
+      setContent(content)
+      setSize(options?.size ?? 'default')
+    },
+    [],
+  )
 
   const closeModal = useCallback(() => {
     setTitle(null)
     setContent(null)
+    setSize('default')
     setIsNewUser(false)
   }, [])
 
@@ -42,12 +57,13 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
     () => ({
       title,
       content,
+      size,
       isNewUser,
       toggleIsNewUser,
       openModal,
       closeModal,
     }),
-    [title, content, isNewUser, toggleIsNewUser, openModal, closeModal],
+    [title, content, size, isNewUser, toggleIsNewUser, openModal, closeModal],
   )
 
   return <ModalContext.Provider value={value}>{children}</ModalContext.Provider>
