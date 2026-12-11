@@ -60,12 +60,8 @@ const PostCard = ({ post }: PostCardProps) => {
   }
 
   const handleLike = () => {
-    if (
-      !user ||
-      !likesQuery.data ||
-      likeMutation.isPending ||
-      likesQuery.isFetching
-    ) {
+    if (!user) return alert('You must log in first to like a post.')
+    if (!likesQuery.data || likeMutation.isPending || likesQuery.isFetching) {
       return
     }
 
